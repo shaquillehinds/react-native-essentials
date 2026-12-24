@@ -6,6 +6,7 @@ import {
   type GestureResponderNativeEventSnapshot,
 } from '../../utils';
 import { Layout, type LayoutProps } from '../layouts';
+import { getPressAccessibilityProps } from './pressAccessibility';
 
 export interface RNPressableLayoutProps extends LayoutProps {
   disableAnimation?: boolean;
@@ -97,6 +98,15 @@ export function RNPressableLayout({
   return (
     <Layout
       {...props}
+      {...getPressAccessibilityProps(props, {
+        onPress,
+        onLongPress,
+        disabled,
+        prevActivatedTime,
+        minInterval: disableDoubleTapProtection
+          ? 0
+          : minDurationToActivateAgain,
+      })}
       animated
       animatedType="react-native"
       style={[style, disableAnimation ? {} : animatedStyle]}

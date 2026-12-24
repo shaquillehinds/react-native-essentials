@@ -576,6 +576,8 @@ Children default to the string `'Submit'`.
 
 Structure: `Press` (margin, shadow, border, width, alignSelf) → inner view (radius, background/gradient) → row (padding, `leftComponent`, `BaseText`, `rightComponent`) + optional absolute spinner.
 
+Accessibility: the whole button is one element with the `button` role, and it reports `disabled` and `busy` (while `loading`). `testID`, `role`, `importantForAccessibility` and every `accessibility*`, `onAccessibility*` and `aria-*` prop go to the `Press`, not to the label. Without an `accessibilityLabel`, screen readers read the button's text. Pressables inside `leftComponent` / `rightComponent` can't be reached separately on iOS; pass `accessible={false}` if you need that.
+
 Project wrapper pattern:
 
 ```tsx
@@ -626,6 +628,26 @@ Shared props:
 `Press` only: `enableRapidPress` renders a plain `TouchableOpacity` with `onPress`/`onLongPress`/`activeOpacity` and no protection.
 
 A touch that moves more than 10px from its start point cancels the press.
+
+### Accessibility
+
+Give a press component an `accessibilityLabel` (or `aria-label`), an `accessibilityRole` (or `role`), or `accessible`, and it becomes a single button for VoiceOver and TalkBack:
+
+- The role defaults to `button`, and `disabled` is reported in `accessibilityState`.
+- Activating it with a screen reader calls `onPress`, with the same double‑tap protection. `pageX`, `pageY`, `locationX` and `locationY` point at the middle of the element.
+- Everything inside it is read as part of the button and can't be focused separately on iOS. Don't label a press component that wraps other controls.
+- `accessible={false}` turns this off.
+
+Without any of those props nothing is added, so a press component can wrap a whole screen or modal without hiding its content. That also means an icon‑only press has no name until you label it:
+
+```tsx
+<Press accessibilityLabel="Import" onPress={onImport}><ImportIcon size={22} /></Press>
+
+// A card that is one button and is read by its text
+<PressableLayout accessible onPress={() => open(item)}>...</PressableLayout>
+```
+
+`onLongPress` has no accessibility action. If it is the only way to do something, add your own `accessibilityActions` and `onAccessibilityAction`.
 
 ```tsx
 <Press onPress={onImport}><ImportIcon size={22} /></Press>

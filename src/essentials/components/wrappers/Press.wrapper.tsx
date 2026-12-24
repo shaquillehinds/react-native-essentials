@@ -14,6 +14,7 @@ import {
   wait,
   type GestureResponderNativeEventSnapshot,
 } from '../../utils';
+import { getPressAccessibilityProps } from './pressAccessibility';
 
 export interface PressProps extends ViewProps {
   disableAnimation?: boolean;
@@ -85,6 +86,9 @@ export function Press({
         onPress={onPress}
         //@ts-ignore
         onLongPress={onLongPress}
+        accessibilityRole={
+          props.accessibilityRole ?? (props.role ? undefined : 'button')
+        }
       />
     );
   }
@@ -92,6 +96,15 @@ export function Press({
   return (
     <Animated.View
       {...props}
+      {...getPressAccessibilityProps(props, {
+        onPress,
+        onLongPress,
+        disabled,
+        prevActivatedTime,
+        minInterval: disableDoubleTapProtection
+          ? 0
+          : minDurationToActivateAgain,
+      })}
       style={[style, disableAnimation ? {} : animatedStyle]}
       onTouchStart={(e) => {
         // A new gesture starts clean. Without this, a flick that ended inside a

@@ -6,6 +6,7 @@ import {
   wait,
   type GestureResponderNativeEventSnapshot,
 } from '../../utils';
+import { getPressAccessibilityProps } from './pressAccessibility';
 
 export interface RNPressProps extends ViewProps {
   disableAnimation?: boolean;
@@ -98,6 +99,15 @@ export function RNPress({
   return (
     <Animated.View
       {...props}
+      {...getPressAccessibilityProps(props, {
+        onPress,
+        onLongPress,
+        disabled,
+        prevActivatedTime,
+        minInterval: disableDoubleTapProtection
+          ? 0
+          : minDurationToActivateAgain,
+      })}
       style={[style, disableAnimation ? {} : animatedStyle]}
       onTouchStart={(e) => {
         stopPropagation && e.stopPropagation();
