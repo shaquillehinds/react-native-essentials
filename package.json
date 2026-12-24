@@ -102,6 +102,7 @@
     "@types/react": "^18.2.44"
   },
   "dependencies": {
+    "buffer": "^6.0.3",
     "eventemitter3": "^5.0.1"
   },
   "peerDependencies": {
