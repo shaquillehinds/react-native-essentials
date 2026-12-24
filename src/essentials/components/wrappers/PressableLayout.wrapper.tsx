@@ -11,6 +11,7 @@ import {
   type GestureResponderNativeEventSnapshot,
 } from '../../utils';
 import { AnimatedLayout, type AnimatedLayoutProps } from '../layouts';
+import { getPressAccessibilityProps } from './pressAccessibility';
 
 export interface PressableLayoutProps extends AnimatedLayoutProps {
   disableAnimation?: boolean;
@@ -73,6 +74,15 @@ export function PressableLayout({
   return (
     <AnimatedLayout
       {...props}
+      {...getPressAccessibilityProps(props, {
+        onPress,
+        onLongPress,
+        disabled,
+        prevActivatedTime,
+        minInterval: disableDoubleTapProtection
+          ? 0
+          : minDurationToActivateAgain,
+      })}
       style={[style, disableAnimation ? {} : animatedStyle]}
       onTouchStart={(e) => {
         stopPropagation && e.stopPropagation();

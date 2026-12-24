@@ -244,6 +244,7 @@ Use `useFontSizes()` when you need the numeric font size (e.g. to size an icon t
 - `loading` → hides label, shows `ActivityIndicator`, disables press.
 - `disabled`, `activeOpacity`, `alignSelf` (default `center`), `margin`, `padding`, `shadow` (`ShadowStylesProps`), `enableRapidPress` (bypass double‑tap protection), `onPress`.
 - Children default to the string `'Submit'`.
+- `testID`, `role`, `importantForAccessibility` and all `accessibility*` / `onAccessibility*` / `aria-*` props go to the pressable, not the label. The button is one accessible element with role `button`; it is read by its text unless you set `accessibilityLabel`.
 
 Rules: always pass `children` text; use `buttonSize="wide"` for primary CTAs in modals; use `leftComponent`/`rightComponent` for icons instead of composing your own row.
 
@@ -261,6 +262,13 @@ Rules: always pass `children` text; use `buttonSize="wide"` for primary CTAs in 
 Shared press props: `onPress(e)`, `onLongPress(snapshot)` (receives a `GestureResponderNativeEventSnapshot`, **not** the event), `longPressDuration` (800ms), `activationDelay` (50ms), `activeOpacity` (0.9), `disabled` (opacity 0.5), `disableAnimation`, `disableDoubleTapProtection`, `minDoubleTapProtectionDuration` (750ms), `stopPropagation`, `preventDefault`, `persist`. `Press` additionally has `enableRapidPress` → swaps to a plain `TouchableOpacity`.
 
 Behaviour to remember: a press is cancelled if the finger moves >10px; a second tap within 750ms is ignored unless `disableDoubleTapProtection`/`enableRapidPress`.
+
+Accessibility:
+
+- **Icon-only presses need an `accessibilityLabel`.** That makes the component one element with role `button`, and screen reader activation calls `onPress`.
+- Use `accessible` (no label) on a card whose text should be read as one button.
+- Don't set either on a press that wraps other controls: on iOS its children can no longer be focused. Use `accessible={false}` to turn it off.
+- `onLongPress` has no accessibility action; add `accessibilityActions` when it is the only way to do something.
 
 `TwoFingerLongPressGesture`, `SwipeGesture` (`direction: 'UP'|'DOWN'|'LEFT'|'RIGHT'`, `onActivation`), and `DragGesture` (`onDragStart`, `onDrag`, `onDragEnd`, `minDistance`, `enableContentScroll`, `disable`) wrap children in a `GestureDetector` from gesture‑handler. Pair `DragGesture` with `useDragAnimation()` (`onDragStart`, `onDrag({posX, posY, min/max})`, `dragAnimatedStyle`).
 

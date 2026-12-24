@@ -11,6 +11,7 @@ import {
 } from '../../utils/sizeCalculations';
 import { BaseText } from '../typography';
 import { Press } from '../wrappers';
+import { splitPressableProps } from '../wrappers/pressAccessibility';
 import type { ButtonProps } from './Button.types';
 
 export function BaseButton({
@@ -88,8 +89,12 @@ export function BaseButton({
     : (View as unknown as typeof Animated.View);
 
   const fSize = fontSize || sizes.fontSize;
+  const { pressable, label } = splitPressableProps(rest);
   return (
     <Press
+      {...pressable}
+      accessible={pressable.accessible ?? true}
+      accessibilityState={{ busy: !!loading, ...pressable.accessibilityState }}
       enableRapidPress={enableRapidPress}
       activeOpacity={disabled ? 0.5 : activeOpacity || 0.8}
       style={{
@@ -115,7 +120,7 @@ export function BaseButton({
           <View style={contentStyle}>
             {leftComponent}
             <BaseText
-              {...rest}
+              {...label}
               style={{
                 marginRight: rightComponentGap,
                 marginLeft: leftComponentGap,
