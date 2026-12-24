@@ -11,13 +11,14 @@ export type UseIntervalProps = {
 };
 
 export function useInterval(props: UseIntervalProps) {
-  const intervalScheduleRef = useRef<Scheduler.Schedule>(
-    new Scheduler.Schedule(async () => {
-      await props.onPreTrigger?.();
-      await props.onTrigger?.();
-      await props.onPostTrigger?.();
-    }, props.intervalInMilliSecs || 5000)
-  );
+  const intervalScheduleRef = useRef<Scheduler.Schedule | null>(null);
+  // Read on every tick, so it runs the callbacks from the latest render.
+  const propsRef = useRef(props);
+
+  // Must stay above the autoStart effect, which reads the ref.
+  useEffect(() => {
+    propsRef.current = props;
+  });
 
   const startInterval = useCallback(
     (
@@ -26,23 +27,20 @@ export function useInterval(props: UseIntervalProps) {
       >
     ) => {
       intervalScheduleRef.current?.stop();
-      props.onIntervalInvocation?.();
-      if (prop) {
-        intervalScheduleRef.current = new Scheduler.Schedule(
-          async () => {
-            prop.onPreTrigger
-              ? await prop.onPreTrigger()
-              : await props.onPreTrigger?.();
-            prop.onTrigger ? await prop.onTrigger() : await props.onTrigger?.();
-            prop.onPostTrigger
-              ? await prop.onPostTrigger()
-              : await props.onPostTrigger?.();
-          },
-          prop.intervalInMilliSecs || props.intervalInMilliSecs || 5000
-        );
-      } else intervalScheduleRef.current?.start();
+      propsRef.current.onIntervalInvocation?.();
+      intervalScheduleRef.current = new Scheduler.Schedule(
+        async () => {
+          await (prop?.onPreTrigger ?? propsRef.current.onPreTrigger)?.();
+          await (prop?.onTrigger ?? propsRef.current.onTrigger)?.();
+          await (prop?.onPostTrigger ?? propsRef.current.onPostTrigger)?.();
+        },
+        prop?.intervalInMilliSecs ||
+          propsRef.current.intervalInMilliSecs ||
+          5000
+      );
+      intervalScheduleRef.current.start();
     },
-    [props.onIntervalInvocation]
+    []
   );
 
   const stopInterval = useCallback(() => {

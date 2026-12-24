@@ -1146,7 +1146,7 @@ Returns `{ debounce(overrides?), cancelDebounce }`. Each `debounce()` call resta
 
 ### useInterval({ intervalInMilliSecs, onTrigger, autoStart?, onPreTrigger?, onPostTrigger?, onIntervalInvocation? })
 
-Returns `{ startInterval(overrides?), stopInterval }`. Cleans up on unmount.
+Returns `{ startInterval(overrides?), stopInterval }`. Each tick runs the callbacks from the latest render, so they see current state. Overrides replace the interval and callbacks until the next `startInterval()`. A changed `intervalInMilliSecs` applies from the next start. Default interval 5000ms if `0`/falsy. Cleans up on unmount.
 
 ### useTimeout({ cb, ms }, deps)
 
