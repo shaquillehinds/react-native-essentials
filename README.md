@@ -155,6 +155,7 @@ Add a declaration file so TypeScript knows about them:
 
 ```ts
 // @types/globals.d.ts
+/* eslint-disable no-var -- a global declaration needs var */
 type NonFalsy<T> = Exclude<T, 0 | '' | false | null>;
 declare module globalThis {
   var is: <T>(value: T) => NonFalsy<T> | undefined;
@@ -388,7 +389,7 @@ Rules of thumb:
 #### Style composition
 
 - Plain view: `style={[contentStyle, viewStyle, style]}`
-- Scroll view: `style={[viewStyle, style]}`, `contentContainerStyle={[contentStyle, yourContentContainerStyle]}` and `overflow: 'visible'` is forced.
+- Scroll view: `style={[viewStyle, style]}`, `contentContainerStyle={[contentStyle, yourContentContainerStyle]}`. `overflow` defaults to `'visible'`, so scrolled content shows behind anything placed above or below the list, such as a button under it. Pass `style={{ overflow: 'hidden' }}` to clip it.
 
 `contentStyle` holds padding, `alignItems`, `flexDirection`, `flexWrap`, `justifyContent`, and `backgroundColor`. `viewStyle` holds margin, width/height, `alignSelf`, position, flex, offsets, border, and `backgroundColor`.
 
@@ -1141,7 +1142,7 @@ Returns `{ items, setItems, onLayout, onItemsEndReached, onRefreshItems, refresh
 
 ### useDebounce({ delayInMilliSecs, onTrigger, onPreTrigger?, onPostTrigger?, onDebounceInvocation? })
 
-Returns `{ debounce(overrides?), cancelDebounce }`. Each `debounce()` call restarts a `Scheduler.Timer`; overrides can replace the delay and callbacks for that invocation. Default delay 5000ms if `0`/falsy.
+Returns `{ debounce(overrides?), cancelDebounce }`. Each `debounce()` call restarts a `Scheduler.Timer`. When it fires, it runs the callbacks from the latest render, so they see current state; overrides replace the delay and callbacks for that call only. Default delay 5000ms if `0`/falsy.
 
 ### useInterval({ intervalInMilliSecs, onTrigger, autoStart?, onPreTrigger?, onPostTrigger?, onIntervalInvocation? })
 

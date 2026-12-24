@@ -154,7 +154,7 @@ function ProductRow({ product, loading }: { product?: Product; loading: boolean 
 }
 ```
 
-**`scrollable`**: `padding`/alignment props go to `contentContainerStyle`; `margin`/size/position props go to the outer `style`; `overflow` is forced to `'visible'`. Any `contentContainerStyle` you pass is merged after the package's.
+**`scrollable`**: `padding`/alignment props go to `contentContainerStyle`; `margin`/size/position props go to the outer `style`; `overflow` defaults to `'visible'`, so scrolled content shows behind anything placed above or below the list, such as a button under it. Pass `style={{ overflow: 'hidden' }}` to clip it. Any `contentContainerStyle` you pass is merged after the package's.
 
 **`animated`**: with `animatedType="reanimated"` (default) the wrapper is `Animated.View`/`Animated.ScrollView` from Reanimated and **`style` is ignored — use `animatedStyle`**. With `animatedType="react-native"` the wrapper is RN `Animated.View` and `style` is used.
 
@@ -301,6 +301,7 @@ Order used by the example app: `GestureHandlerRootView` → `LocalizationProvide
 3. Add a global type file so the injected globals type‑check:
    ```ts
    // @types/globals.d.ts
+   /* eslint-disable no-var -- a global declaration needs var */
    type NonFalsy<T> = Exclude<T, 0 | '' | false | null>;
    declare module globalThis {
      var is: <T>(value: T) => NonFalsy<T> | undefined;
