@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Scheduler } from '../utils';
 
 export type UseDebounceProps = {
@@ -10,39 +10,33 @@ export type UseDebounceProps = {
 };
 
 export function useDebounce(props: UseDebounceProps) {
-  const debounceTimerRef = useRef<Scheduler.Timer>(
-    new Scheduler.Timer(async () => {
-      await props.onPreTrigger?.();
-      await props.onTrigger();
-      await props.onPostTrigger?.();
-    }, props.delayInMilliSecs || 5000)
-  );
+  const debounceTimerRef = useRef<Scheduler.Timer | null>(null);
+  // Read when the timer fires, so it runs the callbacks from the latest render.
+  const propsRef = useRef(props);
+
+  useEffect(() => {
+    propsRef.current = props;
+  });
 
   const debounce = useCallback(
     (prop?: Partial<Omit<UseDebounceProps, 'onDebounceInvocation'>>) => {
-      debounceTimerRef.current.stop();
-      props.onDebounceInvocation?.();
-      if (prop) {
-        debounceTimerRef.current = new Scheduler.Timer(
-          async () => {
-            prop.onPreTrigger
-              ? await prop.onPreTrigger()
-              : await props.onPreTrigger?.();
-            prop.onTrigger ? await prop.onTrigger() : await props.onTrigger?.();
-            prop.onPostTrigger
-              ? await prop.onPostTrigger()
-              : await props.onPostTrigger?.();
-          },
-          prop.delayInMilliSecs || props.delayInMilliSecs || 5000
-        );
-        debounceTimerRef.current.start();
-      } else debounceTimerRef.current.start();
+      debounceTimerRef.current?.stop();
+      propsRef.current.onDebounceInvocation?.();
+      debounceTimerRef.current = new Scheduler.Timer(
+        async () => {
+          await (prop?.onPreTrigger ?? propsRef.current.onPreTrigger)?.();
+          await (prop?.onTrigger ?? propsRef.current.onTrigger)?.();
+          await (prop?.onPostTrigger ?? propsRef.current.onPostTrigger)?.();
+        },
+        prop?.delayInMilliSecs || propsRef.current.delayInMilliSecs || 5000
+      );
+      debounceTimerRef.current.start();
     },
-    [props.onDebounceInvocation]
+    []
   );
 
   const cancelDebounce = useCallback(() => {
-    debounceTimerRef.current.stop();
+    debounceTimerRef.current?.stop();
   }, []);
 
   return { debounce, cancelDebounce };
