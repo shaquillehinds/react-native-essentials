@@ -1170,7 +1170,9 @@ settings.useBoolean();
 settings.useBuffer();
 ```
 
-Numbers, booleans, and strings are stored natively; anything else is `JSON.stringify`ed. `retrieve` infers the type on first read.
+Numbers, booleans, and strings are stored natively; anything else is `JSON.stringify`ed. `retrieve` returns the same value and type after an app restart, including `false`, `0`, `''` and strings such as `'12345'`. MMKV itself stores no types, so the few values it can't tell apart (`''`, strings that contain JSON) get a small `#type#<key>` entry next to them.
+
+Objects go through JSON, so a `Date` comes back as an ISO string. Type date fields as `string`.
 
 ### createStorageAccessorsDynamic<T>(baseKey)
 
